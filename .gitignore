@@ -1,2 +1,7 @@
 node_modules
 dist
+
+# API 키가 담긴 파일은 GitHub에 올리지 않습니다.
+.env
+.env.*
+!.env.example

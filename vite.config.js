@@ -1,12 +1,13 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { quoteApiPlugin } from './server/quoteApi.js';
 
 // Vite 개발 서버 설정
 export default defineConfig({
   // GitHub Pages처럼 하위 주소에 배포해도 파일을 잘 찾도록 상대 경로를 사용합니다.
   base: './',
-  // React(JSX) 문법을 사용할 수 있게 해 주는 플러그인
-  plugins: [react()],
+  // React(JSX) 지원 플러그인과 GPT 명언 생성 서버 기능
+  plugins: [react(), quoteApiPlugin()],
   server: {
     // 개발 서버 포트를 5173으로 고정합니다. (http://localhost:5173)
     port: 5173,

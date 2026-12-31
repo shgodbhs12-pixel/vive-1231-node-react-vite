@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import quotes, { categories } from './data/quotes.js';
+import AiQuoteDialog, { AI_STORAGE_KEY, AiQuoteContent, loadAiQuotes } from './AiQuote.jsx';
 
 // 브라우저 저장소(localStorage)에 즐겨찾기를 저장할 때 쓰는 이름
 const STORAGE_KEY = 'letters-of-wisdom:favorites';
@@ -37,7 +38,7 @@ function formatForCopy(quote) {
 }
 
 // 클립보드에 글을 복사합니다. 기본 방식이 막혀 있으면 예전 방식으로 한 번 더 시도합니다.
-async function copyText(text) {
+async function copyText(text, container = document.body) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -48,7 +49,7 @@ async function copyText(text) {
     textarea.setAttribute('readonly', '');
     textarea.style.position = 'fixed';
     textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
+    container.appendChild(textarea);
     textarea.select();
     let success = false;
     try {
@@ -56,7 +57,7 @@ async function copyText(text) {
     } catch {
       success = false;
     }
-    document.body.removeChild(textarea);
+    container.removeChild(textarea);
     previousFocus?.focus();
     return success;
   }
@@ -278,6 +279,9 @@ export default function App() {
   const [message, setMessage] = useState('');
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isAiOpen, setIsAiOpen] = useState(false);
+  // AI로 찾아서 저장한 명언 목록
+  const [aiQuotes, setAiQuotes] = useState(loadAiQuotes);
   // 열린 편지에서 다른 명언으로 바꿨는지 여부 (글자가 나타나는 효과에 사용)
   const [hasChanged, setHasChanged] = useState(false);
 
@@ -301,6 +305,14 @@ export default function App() {
       setMessage('브라우저 설정 때문에 즐겨찾기를 저장하지 못했어요.');
     }
   }, [favorites]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiQuotes));
+    } catch {
+      setMessage('브라우저 설정 때문에 명언을 저장하지 못했어요.');
+    }
+  }, [aiQuotes]);
 
   // 봉투가 다 열리면 편지지로, 닫히면 '명언 열기' 버튼으로 키보드 초점을 옮깁니다.
   useEffect(() => {
@@ -387,6 +399,14 @@ export default function App() {
   // 검색 결과에서 즐겨찾기를 켜고 끕니다.
   function toggleFavoriteById(id) {
     setFavorites(favorites.includes(id) ? favorites.filter((item) => item !== id) : [id, ...favorites]);
+  }
+
+  function saveAiQuote(item) {
+    setAiQuotes((list) => [item, ...list]);
+  }
+
+  function removeAiQuote(id) {
+    setAiQuotes((list) => list.filter((item) => item.id !== id));
   }
 
   function removeFavorite(id) {
@@ -496,7 +516,10 @@ export default function App() {
             명언 검색
           </button>
           <button type="button" className="btn" onClick={() => setIsArchiveOpen(true)} aria-haspopup="dialog">
-            명언 보관함 <span className="count">{favorites.length}</span>
+            명언 보관함 <span className="count">{favorites.length + aiQuotes.length}</span>
+          </button>
+          <button type="button" className="btn" onClick={() => setIsAiOpen(true)} aria-haspopup="dialog">
+            AI 명언 생성
           </button>
         </div>
 
@@ -530,7 +553,7 @@ export default function App() {
             </button>
           </div>
 
-          {savedQuotes.length === 0 ? (
+          {savedQuotes.length + aiQuotes.length === 0 ? (
             <p className="archive-empty">
               아직 보관한 명언이 없어요.
               <br />
@@ -538,6 +561,25 @@ export default function App() {
             </p>
           ) : (
             <ul className="archive-list">
+              {/* AI로 찾아서 저장한 명언 */}
+              {aiQuotes.map((item) => (
+                <li key={item.id} className="archive-item">
+                  <AiQuoteContent quote={item} />
+                  <div className="archive-actions">
+                    <button
+                      type="button"
+                      className="btn btn-small"
+                      aria-label={`${item.author}의 명언 삭제`}
+                      onClick={() => {
+                        removeAiQuote(item.id);
+                        archiveCloseRef.current?.focus();
+                      }}
+                    >
+                      삭제
+                    </button>
+                  </div>
+                </li>
+              ))}
               {savedQuotes.map((saved) => (
                 <li key={saved.id} className="archive-item">
                   <QuoteContent quote={saved} />
@@ -572,6 +614,15 @@ export default function App() {
         onRead={readSavedQuote}
         favorites={favorites}
         onToggleFavorite={toggleFavoriteById}
+      />
+
+      <AiQuoteDialog
+        isOpen={isAiOpen}
+        onClose={() => setIsAiOpen(false)}
+        savedQuotes={aiQuotes}
+        onSave={saveAiQuote}
+        onRemove={removeAiQuote}
+        copyText={copyText}
       />
     </div>
   );

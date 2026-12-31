@@ -1,7 +1,7 @@
 # Letters of Wisdom
 
 ‘H’가 새겨진 실링왁스 인장을 누르면 편지 봉투가 열리고, 고전 속 명언이 적힌 편지가 올라오는 웹앱입니다.
-Node.js, React, Vite로 만들었으며 별도의 백엔드나 외부 API 없이 동작합니다.
+Node.js, React, Vite로 만들었습니다. 기본 기능은 외부 API 없이 동작하고, ‘AI 명언 생성’ 기능만 GPT API를 사용합니다.
 
 **바로 가기:** [https://shgodbhs12-pixel.github.io/vive-1231-node-react-vite/](https://shgodbhs12-pixel.github.io/vive-1231-node-react-vite/)
 
@@ -12,6 +12,7 @@ Node.js, React, Vite로 만들었으며 별도의 백엔드나 외부 API 없이
 - **명언 복사**: 한글 번역, 원문, 인물명, 출처를 함께 복사합니다.
 - **즐겨찾기 / 명언 보관함**: 마음에 드는 명언을 저장하고 다시 읽거나 삭제할 수 있습니다. 브라우저 저장소(localStorage)에 보관되므로 새로고침해도 남아 있습니다.
 - **명언 검색**: ‘사랑’, ‘용기’ 같은 카테고리를 입력하거나 눌러서 관련 명언을 찾습니다. ‘친구’, ‘공부’처럼 비슷한 낱말이나 인물 이름으로도 검색할 수 있습니다.
+- **AI 명언 생성**: 언어(한국어, 영어, 일본어, 중국어, 스페인어)를 고르고 주제를 입력하면 GPT가 주제에 맞는 실제 명언을 찾아 줍니다. 마음에 드는 명언은 ‘저장하기’로 보관할 수 있습니다. GPT가 고른 후보를 웹 검색으로 한 번 더 확인해서, 원문과 출처가 확인된 명언만 보여 줍니다. 확인된 명언이 없으면 결과를 보여 주지 않습니다. 웹 검색 때문에 시간이 더 걸리고 API 요금이 조금 더 들 수 있습니다.
 - **접근성**: Tab 키로 이동하고 Enter 또는 Space 키로 버튼을 누를 수 있습니다. 보관함은 Esc 키로 닫힙니다. 기기에서 ‘동작 줄이기’를 켜면 애니메이션 없이 바로 열립니다.
 
 ## 실행 방법
@@ -45,6 +46,17 @@ npm run dev
 ### 6. 종료하기
 터미널을 클릭한 뒤 `Ctrl + C`를 누릅니다.
 
+## AI 명언 생성 사용하기
+
+1. [OpenAI API 키 페이지](https://platform.openai.com/api-keys)에서 API 키를 발급받습니다. (사용한 만큼 요금이 부과됩니다.)
+2. 프로젝트 폴더의 `.env` 파일을 엽니다. 파일이 없다면 `.env.example`을 복사해 `.env`라는 이름으로 만드세요.
+3. `OPENAI_API_KEY=` 바로 뒤에 키를 붙여 넣고 저장합니다. 서버를 다시 켤 필요는 없습니다.
+4. 웹앱에서 ‘AI 명언 생성’을 누르고 언어를 고르고 주제를 입력한 뒤 ‘명언 생성하기’를 누릅니다.
+
+API 키는 내 컴퓨터의 서버 코드(`server/quoteApi.js`)에서만 사용되며 브라우저로 전달되지 않습니다.
+GitHub Pages에는 서버가 없어서 배포된 사이트에서는 이 기능을 쓸 수 없습니다. 내 컴퓨터에서 `npm run dev`로 실행해 사용하세요.
+`.env` 파일은 `.gitignore`에 등록되어 있지만, 파일을 직접 업로드할 때도 포함하지 않도록 주의하세요.
+
 ## 자주 만나는 문제
 
 - **`Found another Vite dev process for this project`**: 이 앱이 이미 실행 중이라는 뜻입니다. 다시 실행할 필요 없이 브라우저에서 http://localhost:5173 을 열면 됩니다.
@@ -75,6 +87,9 @@ src/main.jsx        React 앱의 시작점
 src/App.jsx         화면 구성과 기능
 src/App.css         색상, 디자인, 애니메이션
 src/data/quotes.js  명언 목록
+src/AiQuote.jsx     AI 명언 생성 화면
+server/quoteApi.js  GPT API로 명언을 찾아오는 서버 코드
+.env.example        API 키 설정 파일의 견본
 README.md           지금 읽고 있는 안내 문서
 ```
 
